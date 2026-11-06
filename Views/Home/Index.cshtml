@@ -1,28 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Home";
-
-    var demoUser =
-        Context.Session.GetString("DemoUser");
 }
 
-<h1>Home</h1>
-
-@if (!string.IsNullOrEmpty(demoUser))
-{
-    <p>
-        Hello, @demoUser.
-        The demo session value is present.
-    </p>
-}
-else
-{
-    <p>
-        You are not signed in to the classroom demo.
-    </p>
-
-    <a asp-controller="Account"
-       asp-action="Login"
-       class="btn btn-primary">
-        Login
-    </a>
-}
+<div class="text-center py-5">
+    <h1>Welcome to the Student and Course Registration System</h1>
+    <p>Use the menu above to manage students, courses and enrollments.</p>
+</div>

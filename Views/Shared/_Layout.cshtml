@@ -25,7 +25,7 @@
     <link rel="stylesheet"
           href="~/StudentEnrollment.styles.css"
           asp-append-version="true" />
-          
+
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
 </head>
 
@@ -34,101 +34,115 @@
     <header>
 
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
+            <div class="container">
 
-        <a class="navbar-brand fw-bold"
-           asp-area=""
-           asp-controller="Student"
-           asp-action="Index">
-            Student and Course Reg system
-        </a>
+                <a class="navbar-brand fw-bold"
+                   asp-area=""
+                   asp-controller="Student"
+                   asp-action="Index">
+                    Student and Course Reg system
+                </a>
 
-        <button class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#mainNav"
-                aria-controls="mainNav"
-                aria-expanded="false"
-                aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav"
+                        aria-controls="mainNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-        <div class="collapse navbar-collapse" id="mainNav">
+                <div class="collapse navbar-collapse" id="mainNav">
 
-            <ul class="navbar-nav me-auto">
+                    <!-- Left side: page links -->
+                    <ul class="navbar-nav me-auto">
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       asp-area=""
-                       asp-controller="Home"
-                       asp-action="Index">
-                        Home
-                    </a>
-                </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">
+                                Home
+                            </a>
+                        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       asp-area=""
-                       asp-controller="Student"
-                       asp-action="Index">
-                        Student
-                    </a>
-                </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Student"
+                               asp-action="Index">
+                                Student
+                            </a>
+                        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       asp-area=""
-                       asp-controller="Course"
-                       asp-action="Index">
-                        Course
-                    </a>
-                </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Course"
+                               asp-action="Index">
+                                Course
+                            </a>
+                        </li>
 
-                <li class="nav-item">
-                    <a class="nav-link"
-                       asp-area=""
-                       asp-controller="Enrollment"
-                       asp-action="Index">
-                        Enrollment
-                    </a>
-                </li>
+                        <li class="nav-item">
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Enrollment"
+                               asp-action="Index">
+                                Enrollment
+                            </a>
+                        </li>
 
-            </ul>
+                    </ul>
 
-        </div>
-    </div>
-    @{
-    var demoUser =
-        Context.Session.GetString("DemoUser");
-}
+                    <!-- Right side: login / logout (uses cookie authentication) -->
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
 
-@if (!string.IsNullOrEmpty(demoUser))
-{
-    <span class="navbar-text me-2">
-        Hello, @demoUser
-    </span>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text me-3">
+                                    Welcome, @User.Identity.Name
+                                </span>
+                            </li>
 
-    <form asp-controller="Account"
-          asp-action="Logout"
-          method="post"
-          class="d-inline">
+                            <li class="nav-item">
+                                <form asp-controller="Account"
+                                      asp-action="Logout"
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger btn-sm">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Login
+                                </a>
+                            </li>
 
-        <button type="submit"
-                class="btn btn-outline-danger">
-            Logout
-        </button>
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="SignUp">
+                                    Sign Up
+                                </a>
+                            </li>
+                        }
 
-    </form>
-}
-else
-{
-    <a asp-controller="Account"
-       asp-action="Login"
-       class="btn btn-outline-primary">
-        Login
-    </a>
-}
-</nav>
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
 
     </header>
 
@@ -143,14 +157,14 @@ else
 
     </div>
 
-<footer class="border-top footer text-muted mt-auto">
-    <div class="container">
-        &copy; 2026 - Student Registration system -
-        <a asp-area="" asp-controller="Home" asp-action="Privacy">
-            Privacy
-        </a>
-    </div>
-</footer>
+    <footer class="border-top footer text-muted mt-auto">
+        <div class="container">
+            &copy; 2026 - Student Registration system -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">
+                Privacy
+            </a>
+        </div>
+    </footer>
 
 
     <!-- Bootstrap 5.3.3 JavaScript from CDN -->

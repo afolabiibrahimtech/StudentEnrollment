@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentEnrollment.Data;
 using StudentEnrollment.Models;
 
 namespace StudentEnrollment.Controllers
 {
+    [Authorize]
     public class CourseController : Controller
     {
         // Store the database context in a private variable
@@ -16,32 +18,17 @@ namespace StudentEnrollment.Controllers
             _context = context;
         }
 
-        private bool IsDemoUserLoggedIn()
-        {
-            return !string.IsNullOrEmpty(
-                HttpContext.Session.GetString("DemoUser"));
-        }
-
         // GET: /Course/Index
         public IActionResult Index()
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             var courses = _context.Courses.ToList();
 
             return View(courses);
         }
+
         // GET: /Course/Create
         public IActionResult Create()
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             // Display the empty Create form
             return View();
         }
@@ -51,35 +38,26 @@ namespace StudentEnrollment.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(Course course)
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             // Check whether the submitted data is valid
             if (ModelState.IsValid)
             {
-                // Add the student to the Students table
+                // Add the course to the Courses table
                 _context.Courses.Add(course);
 
                 // Save the changes to the database
                 _context.SaveChanges();
 
-                // Return to the student list
+                // Return to the course list
                 return RedirectToAction(nameof(Index));
             }
 
             // If validation fails, display the form again
             return View(course);
         }
+
         // GET: /Course/Edit/1
         public IActionResult Edit(int? id)
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             if (id == null)
             {
                 return NotFound();
@@ -94,16 +72,12 @@ namespace StudentEnrollment.Controllers
 
             return View(course);
         }
-        // POST: /Courses/Edit/1
+
+        // POST: /Course/Edit/1
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(int id, Course course)
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             if (id != course.Id)
             {
                 return NotFound();
@@ -119,14 +93,10 @@ namespace StudentEnrollment.Controllers
 
             return View(course);
         }
+
         // GET: /Course/Delete/5
         public IActionResult Delete(int id)
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             var course = _context.Courses.Find(id);
             if (course == null)
             {
@@ -140,11 +110,6 @@ namespace StudentEnrollment.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
         {
-            if (!IsDemoUserLoggedIn())
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
             var course = _context.Courses.Find(id);
             if (course != null)
             {
@@ -153,6 +118,5 @@ namespace StudentEnrollment.Controllers
             }
             return RedirectToAction(nameof(Index));
         }
-        
     }
 }

@@ -90,6 +90,31 @@ namespace StudentEnrollment.Migrations
                     b.ToTable("Students");
                 });
 
+            modelBuilder.Entity("StudentEnrollment.Models.UserAccount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserAccounts");
+                });
+
             modelBuilder.Entity("StudentEnrollment.Models.Enrollment", b =>
                 {
                     b.HasOne("StudentEnrollment.Models.Course", "Course")
