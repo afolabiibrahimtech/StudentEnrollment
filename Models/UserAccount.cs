@@ -15,6 +15,10 @@ public class UserAccount
     [StringLength(150)]
     public string Email { get; set; } = string.Empty;
 
-    [Required]
-    public string PasswordHash { get; set; } = string.Empty;
+    // Empty for users who sign in with Google
+    public string? PasswordHash { get; set; }
+
+    // Google's unique ID for the user
+    [StringLength(200)]
+    public string? GoogleSubject { get; set; }
 }
