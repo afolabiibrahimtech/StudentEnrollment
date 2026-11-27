@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -102,7 +103,8 @@ public class AccountController : Controller
         var user = await _context.UserAccounts
             .FirstOrDefaultAsync(u => u.Username == username);
 
-        if (user == null)
+        // Google-only accounts have no password, so they can't log in here
+        if (user == null || user.PasswordHash == null)
         {
             ModelState.AddModelError(
                 string.Empty, "Invalid username or password.");
@@ -119,34 +121,88 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var claims = new List<Claim>
+        await SignInUserAsync(user, model.RememberMe);
+
+        if (!string.IsNullOrEmpty(returnUrl) &&
+            Url.IsLocalUrl(returnUrl))
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Username),
-            new Claim(ClaimTypes.Email, user.Email)
+            return LocalRedirect(returnUrl);
+        }
+
+        return RedirectToAction("Index", "Student");
+    }
+
+    // Sends the user to Google's sign-in page
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult GoogleLogin(string? returnUrl = null)
+    {
+        string? redirectUrl = Url.Action(
+            nameof(GoogleCallback), new { returnUrl });
+
+        var properties = new AuthenticationProperties
+        {
+            RedirectUri = redirectUrl
         };
 
-        var identity = new ClaimsIdentity(
-            claims,
-            CookieAuthenticationDefaults.AuthenticationScheme);
+        return Challenge(properties, GoogleDefaults.AuthenticationScheme);
+    }
 
-        var principal = new ClaimsPrincipal(identity);
+    // Google sends the user back here after they sign in
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> GoogleCallback(string? returnUrl = null)
+    {
+        var result = await HttpContext.AuthenticateAsync("External");
 
-        // Remember Me:
-        // checked   -> cookie survives closing the browser, lasts 14 days
-        // unchecked -> cookie is deleted when the browser closes
-        var authProperties = new AuthenticationProperties
+        if (!result.Succeeded || result.Principal == null)
         {
-            IsPersistent = model.RememberMe,
-            ExpiresUtc = model.RememberMe
-                ? DateTimeOffset.UtcNow.AddDays(14)
-                : null
-        };
+            TempData["ErrorMessage"] = "Google sign-in failed. Please try again.";
+            return RedirectToAction(nameof(Login));
+        }
 
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            principal,
-            authProperties);
+        string? googleId = result.Principal.FindFirstValue(ClaimTypes.NameIdentifier);
+        string? email = result.Principal.FindFirstValue(ClaimTypes.Email);
+
+        if (string.IsNullOrEmpty(googleId) || string.IsNullOrEmpty(email))
+        {
+            TempData["ErrorMessage"] = "Google did not return your account details.";
+            return RedirectToAction(nameof(Login));
+        }
+
+        // 1. Returning Google user
+        var user = await _context.UserAccounts
+            .FirstOrDefaultAsync(u => u.GoogleSubject == googleId);
+
+        if (user == null)
+        {
+            // 2. Existing account with the same email - link it to Google
+            user = await _context.UserAccounts
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (user != null)
+            {
+                user.GoogleSubject = googleId;
+            }
+            else
+            {
+                // 3. New user - create an account with no password
+                user = new UserAccount
+                {
+                    Username = await CreateUsernameAsync(email),
+                    Email = email,
+                    GoogleSubject = googleId
+                };
+
+                _context.UserAccounts.Add(user);
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        // Remove the temporary Google cookie and sign in with our own cookie
+        await HttpContext.SignOutAsync("External");
+        await SignInUserAsync(user, false);
 
         if (!string.IsNullOrEmpty(returnUrl) &&
             Url.IsLocalUrl(returnUrl))
@@ -173,5 +229,61 @@ public class AccountController : Controller
     public IActionResult AccessDenied()
     {
         return View();
+    }
+
+    // Creates the login cookie - used by both normal login and Google login
+    private async Task SignInUserAsync(UserAccount user, bool rememberMe)
+    {
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),
+            new Claim(ClaimTypes.Email, user.Email)
+        };
+
+        var identity = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var principal = new ClaimsPrincipal(identity);
+
+        // Remember Me:
+        // checked   -> cookie survives closing the browser, lasts 14 days
+        // unchecked -> cookie is deleted when the browser closes
+        var authProperties = new AuthenticationProperties
+        {
+            IsPersistent = rememberMe,
+            ExpiresUtc = rememberMe
+                ? DateTimeOffset.UtcNow.AddDays(14)
+                : null
+        };
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            authProperties);
+    }
+
+    // Builds a unique username from the email, e.g. "ibrahim" or "ibrahim1"
+    private async Task<string> CreateUsernameAsync(string email)
+    {
+        string baseName = email.Split('@')[0];
+
+        if (baseName.Length < 3)
+            baseName += "user";
+
+        if (baseName.Length > 40)
+            baseName = baseName.Substring(0, 40);
+
+        string username = baseName;
+        int number = 1;
+
+        while (await _context.UserAccounts.AnyAsync(u => u.Username == username))
+        {
+            username = baseName + number;
+            number++;
+        }
+
+        return username;
     }
 }
