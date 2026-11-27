@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudentEnrollment.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
-
+using Microsoft.AspNetCore.Authentication.Google;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +18,21 @@ builder.Services.AddAuthentication(
 
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+    })
+    // Temporary cookie that holds the Google result
+    .AddCookie("External", options =>
+    {
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddGoogle(GoogleDefaults.AuthenticationScheme, options =>
+    {
+        options.ClientId =
+            builder.Configuration["Authentication:Google:ClientId"] ?? "";
+        options.ClientSecret =
+            builder.Configuration["Authentication:Google:ClientSecret"] ?? "";
+
+        options.CallbackPath = "/signin-google";
+        options.SignInScheme = "External";
     });
 
 // Add MVC services
