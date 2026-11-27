@@ -65,3 +65,8 @@ node_modules/
 *.tmp
 *.temp
 *.cache
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
