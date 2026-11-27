@@ -84,7 +84,7 @@ Migrations/                   EF Core database migrations
 
 ## Project History
 
-This project was originally created as `myproject` during coursework in a shared repository. It was moved to its own repository with its commit history preserved, and renamed to `StudentEnrollment`.
+This project was originally created as `StudentEnrollment` during coursework in a shared repository. It was moved to its own repository with its commit history preserved, and renamed to `StudentEnrollment`.
 
 ## Author
 
