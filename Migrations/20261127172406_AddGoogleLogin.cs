@@ -17,22 +17,11 @@ namespace StudentEnrollment.Migrations
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "TEXT");
-
-            migrationBuilder.AddColumn<string>(
-                name: "GoogleSubject",
-                table: "UserAccounts",
-                type: "TEXT",
-                maxLength: 200,
-                nullable: true);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "GoogleSubject",
-                table: "UserAccounts");
-
             migrationBuilder.AlterColumn<string>(
                 name: "PasswordHash",
                 table: "UserAccounts",
