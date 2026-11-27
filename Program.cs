@@ -39,8 +39,11 @@ builder.Services.AddAuthentication(
 builder.Services.AddControllersWithViews();
 
 // Configure Entity Framework Core to use SQLite
+// builder.Services.AddDbContext<ApplicationDbContext>(options =>
+// options.UseSqlite("Data Source=student.db"));
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite("Data Source=student.db"));
+options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Required by session for this classroom example.
 builder.Services.AddDistributedMemoryCache();
@@ -55,13 +58,26 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
+// Create or update the SQLite database at startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    db.Database.Migrate();
+}
+
+// Existing middleware continues here
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Serve files from wwwroot (CSS, JS, jQuery, Bootstrap, validation scripts)
 app.MapStaticAssets();
